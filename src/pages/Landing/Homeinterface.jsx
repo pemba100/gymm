@@ -15,7 +15,7 @@ const Homeinterface = () => {
           <Link to="/auth/Login">Login</Link>
         </Motion.button>
       </div>
-
+    
       <section
         className="h-screen flex flex-col items-center justify-center text-center px-6 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${backgroundImage})` }}

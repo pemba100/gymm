@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../../services/api";
 import {
   FiEdit,
@@ -9,6 +10,7 @@ import {
   FiList,
   FiX,
   FiPlus,
+  FiUsers,
 } from "react-icons/fi";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
@@ -76,18 +78,18 @@ const Dashboard = () => {
       await api.delete(`/${type}/${id}`, authHeader);
 
       if (type === "exercises")
-        setExercises(prev => prev.filter(i => i.id !== id));
+        setExercises((prev) => prev.filter((i) => i.id !== id));
       if (type === "musclegroups")
-        setMuscleGroups(prev => prev.filter(i => i.id !== id));
+        setMuscleGroups((prev) => prev.filter((i) => i.id !== id));
       if (type === "routines")
-        setRoutines(prev => prev.filter(i => i.id !== id));
+        setRoutines((prev) => prev.filter((i) => i.id !== id));
     } catch (err) {
       console.error("Failed to delete item:", err);
     }
   };
 
   // OPEN MODAL ADD
-  const openAdd = type => {
+  const openAdd = (type) => {
     setModalMode("add");
     setCurrentType(type);
     setCurrentItem(null);
@@ -141,9 +143,9 @@ const Dashboard = () => {
 
         const created = res.data;
 
-        if (currentType === "exercises") setExercises(prev => [...prev, created]);
-        if (currentType === "musclegroups") setMuscleGroups(prev => [...prev, created]);
-        if (currentType === "routines") setRoutines(prev => [...prev, created]);
+        if (currentType === "exercises") setExercises((prev) => [...prev, created]);
+        if (currentType === "musclegroups") setMuscleGroups((prev) => [...prev, created]);
+        if (currentType === "routines") setRoutines((prev) => [...prev, created]);
       }
 
       if (modalMode === "edit" && currentItem) {
@@ -171,17 +173,11 @@ const Dashboard = () => {
         const updated = res.data;
 
         if (currentType === "exercises")
-          setExercises(prev =>
-            prev.map(i => (i.id === updated.id ? updated : i))
-          );
+          setExercises((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
         if (currentType === "musclegroups")
-          setMuscleGroups(prev =>
-            prev.map(i => (i.id === updated.id ? updated : i))
-          );
+          setMuscleGroups((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
         if (currentType === "routines")
-          setRoutines(prev =>
-            prev.map(i => (i.id === updated.id ? updated : i))
-          );
+          setRoutines((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
       }
     } catch (err) {
       console.error("Failed to save item:", err);
@@ -208,20 +204,46 @@ const Dashboard = () => {
         </h2>
 
         <nav className="flex flex-col gap-2 flex-1">
-          <SidebarBtn icon={<FiHome />} text="Dashboard" active={activeTab === "dashboard"} onClick={() => setActiveTab("dashboard")} />
-          <SidebarBtn icon={<FiTarget />} text="Exercises" active={activeTab === "exercises"} onClick={() => setActiveTab("exercises")} />
-          <SidebarBtn icon={<FiTarget />} text="Muscle Groups" active={activeTab === "muscleGroups"} onClick={() => setActiveTab("muscleGroups")} />
-          <SidebarBtn icon={<FiList />} text="Routines" active={activeTab === "routines"} onClick={() => setActiveTab("routines")} />
+          <SidebarBtn
+            icon={<FiHome />}
+            text="Dashboard"
+            active={activeTab === "dashboard"}
+            onClick={() => setActiveTab("dashboard")}
+          />
+          <SidebarBtn
+            icon={<FiTarget />}
+            text="Exercises"
+            active={activeTab === "exercises"}
+            onClick={() => setActiveTab("exercises")}
+          />
+          <SidebarBtn
+            icon={<FiTarget />}
+            text="Muscle Groups"
+            active={activeTab === "muscleGroups"}
+            onClick={() => setActiveTab("muscleGroups")}
+          />
+          <SidebarBtn
+            icon={<FiList />}
+            text="Routines"
+            active={activeTab === "routines"}
+            onClick={() => setActiveTab("routines")}
+          />
+
+          {/* Navigate to Users page */}
+          <SidebarBtn icon={<FiUsers />} text="Users" to="/admin/users" />
         </nav>
 
-        <button onClick={handleLogout} className="bg-red-500 text-white p-2 rounded flex items-center gap-2 justify-center">
+        <button
+          onClick={handleLogout}
+          className="bg-red-500 text-white p-2 rounded flex items-center gap-2 justify-center"
+        >
           <FiLogOut /> Logout
         </button>
       </aside>
 
       {/* MAIN */}
       <main className="flex-1 p-6">
-        <h1 className="text-2xl font-semibold mb-6">Welcome, {adminName} 👋</h1>
+        <h1 className="text-2xl font-semibold mb-6">Welcome Admin, {adminName} 👋</h1>
 
         {activeTab === "dashboard" && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -232,15 +254,37 @@ const Dashboard = () => {
         )}
 
         {activeTab === "exercises" && (
-          <DataTable title="Exercises" data={exercises} showDescription showInstruction onAdd={() => openAdd("exercises")} onEdit={i => openEdit("exercises", i)} onDelete={id => handleDelete("exercises", id)} />
+          <DataTable
+            title="Exercises"
+            data={exercises}
+            showDescription
+            showInstruction
+            onAdd={() => openAdd("exercises")}
+            onEdit={(i) => openEdit("exercises", i)}
+            onDelete={(id) => handleDelete("exercises", id)}
+          />
         )}
 
         {activeTab === "muscleGroups" && (
-          <DataTable title="Muscle Groups" data={muscleGroups} showDescription onAdd={() => openAdd("musclegroups")} onEdit={i => openEdit("musclegroups", i)} onDelete={id => handleDelete("musclegroups", id)} />
+          <DataTable
+            title="Muscle Groups"
+            data={muscleGroups}
+            showDescription
+            onAdd={() => openAdd("musclegroups")}
+            onEdit={(i) => openEdit("musclegroups", i)}
+            onDelete={(id) => handleDelete("musclegroups", id)}
+          />
         )}
 
         {activeTab === "routines" && (
-          <DataTable title="Routines" data={routines} showRoutine onAdd={() => openAdd("routines")} onEdit={i => openEdit("routines", i)} onDelete={id => handleDelete("routines", id)} />
+          <DataTable
+            title="Routines"
+            data={routines}
+            showRoutine
+            onAdd={() => openAdd("routines")}
+            onEdit={(i) => openEdit("routines", i)}
+            onDelete={(id) => handleDelete("routines", id)}
+          />
         )}
       </main>
 
@@ -255,24 +299,54 @@ const Dashboard = () => {
               <FiX className="cursor-pointer" onClick={() => setModalMode("")} />
             </div>
 
-            <input className="border p-2 w-full mb-3" placeholder="Name" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+            <input
+              className="border p-2 w-full mb-3"
+              placeholder="Name"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            />
 
             {(currentType === "exercises" || currentType === "musclegroups") && (
-              <textarea className="border p-2 w-full mb-3" placeholder="Description" value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} />
+              <textarea
+                className="border p-2 w-full mb-3"
+                placeholder="Description"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              />
             )}
 
             {currentType === "exercises" && (
-              <textarea className="border p-2 w-full mb-3" placeholder="Instruction" value={formData.instruction} onChange={e => setFormData({ ...formData, instruction: e.target.value })} />
+              <textarea
+                className="border p-2 w-full mb-3"
+                placeholder="Instruction"
+                value={formData.instruction}
+                onChange={(e) => setFormData({ ...formData, instruction: e.target.value })}
+              />
             )}
 
             {currentType === "routines" && (
               <>
-                <input className="border p-2 w-full mb-3 text-center" type="number" placeholder="Sets" value={formData.sets} onChange={e => setFormData({ ...formData, sets: e.target.value })} />
-                <input className="border p-2 w-full mb-4 text-center" type="number" placeholder="Reps" value={formData.reps} onChange={e => setFormData({ ...formData, reps: e.target.value })} />
+                <input
+                  className="border p-2 w-full mb-3 text-center"
+                  type="number"
+                  placeholder="Sets"
+                  value={formData.sets}
+                  onChange={(e) => setFormData({ ...formData, sets: e.target.value })}
+                />
+                <input
+                  className="border p-2 w-full mb-4 text-center"
+                  type="number"
+                  placeholder="Reps"
+                  value={formData.reps}
+                  onChange={(e) => setFormData({ ...formData, reps: e.target.value })}
+                />
               </>
             )}
 
-            <button onClick={handleSubmit} className="bg-indigo-600 text-white w-full p-2 rounded">
+            <button
+              onClick={handleSubmit}
+              className="bg-indigo-600 text-white w-full p-2 rounded"
+            >
               Save
             </button>
           </div>
@@ -284,11 +358,31 @@ const Dashboard = () => {
 
 /* COMPONENTS */
 
-const SidebarBtn = ({ icon, text, active, onClick }) => (
-  <button onClick={onClick} className={`flex items-center gap-2 p-2 rounded ${active ? "bg-indigo-100 font-semibold" : "hover:bg-indigo-50"}`}>
-    {icon} {text}
-  </button>
-);
+const SidebarBtn = ({ icon, text, active, onClick, to }) => {
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className={`flex items-center gap-2 p-2 rounded ${
+          active ? "bg-indigo-100 font-semibold" : "hover:bg-indigo-50"
+        }`}
+      >
+        {icon} {text}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 p-2 rounded ${
+        active ? "bg-indigo-100 font-semibold" : "hover:bg-indigo-50"
+      }`}
+    >
+      {icon} {text}
+    </button>
+  );
+};
 
 const StatCard = ({ title, value }) => (
   <div className="bg-white p-6 rounded-xl shadow">
@@ -323,7 +417,7 @@ const DataTable = ({ title, data, showDescription, showInstruction, showRoutine,
       </thead>
       <tbody>
         {data.length ? (
-          data.map(item => (
+          data.map((item) => (
             <tr key={item.id} className="border-b">
               <td className="p-3">{item.name}</td>
               {showDescription && <td className="p-3">{item.description || "—"}</td>}
@@ -353,31 +447,3 @@ const DataTable = ({ title, data, showDescription, showInstruction, showRoutine,
 );
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// hy 
